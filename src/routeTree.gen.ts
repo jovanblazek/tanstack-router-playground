@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WorkspaceIdRouteRouteImport } from './routes/$workspaceId/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WorkspaceIdIndexRouteImport } from './routes/$workspaceId/index'
+import { Route as WorkspaceIdProjectsIndexRouteImport } from './routes/$workspaceId/projects/index'
 import { Route as WorkspaceIdDesignSystemIdBrandIdRouteRouteImport } from './routes/$workspaceId/$designSystemId/$brandId/route'
-import { Route as WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRouteImport } from './routes/$workspaceId/{-$designSystemId}/{-$brandId}/index'
+import { Route as WorkspaceIdDesignSystemIdBrandIdIndexRouteImport } from './routes/$workspaceId/$designSystemId/$brandId/index'
 import { Route as WorkspaceIdDesignSystemIdBrandIdTokensIndexRouteImport } from './routes/$workspaceId/$designSystemId/$brandId/tokens/index'
 
 const WorkspaceIdRouteRoute = WorkspaceIdRouteRouteImport.update({
@@ -25,20 +27,29 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceIdIndexRoute = WorkspaceIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WorkspaceIdRouteRoute,
+} as any)
+const WorkspaceIdProjectsIndexRoute =
+  WorkspaceIdProjectsIndexRouteImport.update({
+    id: '/projects/',
+    path: '/projects/',
+    getParentRoute: () => WorkspaceIdRouteRoute,
+  } as any)
 const WorkspaceIdDesignSystemIdBrandIdRouteRoute =
   WorkspaceIdDesignSystemIdBrandIdRouteRouteImport.update({
     id: '/$designSystemId/$brandId',
     path: '/$designSystemId/$brandId',
     getParentRoute: () => WorkspaceIdRouteRoute,
   } as any)
-const WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRoute =
-  WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRouteImport.update(
-    {
-      id: '/{-$designSystemId}/{-$brandId}/',
-      path: '/{-$designSystemId}/{-$brandId}/',
-      getParentRoute: () => WorkspaceIdRouteRoute,
-    } as any,
-  )
+const WorkspaceIdDesignSystemIdBrandIdIndexRoute =
+  WorkspaceIdDesignSystemIdBrandIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => WorkspaceIdDesignSystemIdBrandIdRouteRoute,
+  } as any)
 const WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute =
   WorkspaceIdDesignSystemIdBrandIdTokensIndexRouteImport.update({
     id: '/tokens/',
@@ -49,23 +60,27 @@ const WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$workspaceId': typeof WorkspaceIdRouteRouteWithChildren
+  '/$workspaceId/': typeof WorkspaceIdIndexRoute
   '/$workspaceId/$designSystemId/$brandId': typeof WorkspaceIdDesignSystemIdBrandIdRouteRouteWithChildren
-  '/$workspaceId/{-$designSystemId}/{-$brandId}': typeof WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRoute
+  '/$workspaceId/projects': typeof WorkspaceIdProjectsIndexRoute
+  '/$workspaceId/$designSystemId/$brandId/': typeof WorkspaceIdDesignSystemIdBrandIdIndexRoute
   '/$workspaceId/$designSystemId/$brandId/tokens': typeof WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$workspaceId': typeof WorkspaceIdRouteRouteWithChildren
-  '/$workspaceId/$designSystemId/$brandId': typeof WorkspaceIdDesignSystemIdBrandIdRouteRouteWithChildren
-  '/$workspaceId/{-$designSystemId}/{-$brandId}': typeof WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRoute
+  '/$workspaceId': typeof WorkspaceIdIndexRoute
+  '/$workspaceId/projects': typeof WorkspaceIdProjectsIndexRoute
+  '/$workspaceId/$designSystemId/$brandId': typeof WorkspaceIdDesignSystemIdBrandIdIndexRoute
   '/$workspaceId/$designSystemId/$brandId/tokens': typeof WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$workspaceId': typeof WorkspaceIdRouteRouteWithChildren
+  '/$workspaceId/': typeof WorkspaceIdIndexRoute
   '/$workspaceId/$designSystemId/$brandId': typeof WorkspaceIdDesignSystemIdBrandIdRouteRouteWithChildren
-  '/$workspaceId/{-$designSystemId}/{-$brandId}/': typeof WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRoute
+  '/$workspaceId/projects/': typeof WorkspaceIdProjectsIndexRoute
+  '/$workspaceId/$designSystemId/$brandId/': typeof WorkspaceIdDesignSystemIdBrandIdIndexRoute
   '/$workspaceId/$designSystemId/$brandId/tokens/': typeof WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute
 }
 export interface FileRouteTypes {
@@ -73,22 +88,26 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$workspaceId'
+    | '/$workspaceId/'
     | '/$workspaceId/$designSystemId/$brandId'
-    | '/$workspaceId/{-$designSystemId}/{-$brandId}'
+    | '/$workspaceId/projects'
+    | '/$workspaceId/$designSystemId/$brandId/'
     | '/$workspaceId/$designSystemId/$brandId/tokens'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$workspaceId'
+    | '/$workspaceId/projects'
     | '/$workspaceId/$designSystemId/$brandId'
-    | '/$workspaceId/{-$designSystemId}/{-$brandId}'
     | '/$workspaceId/$designSystemId/$brandId/tokens'
   id:
     | '__root__'
     | '/'
     | '/$workspaceId'
+    | '/$workspaceId/'
     | '/$workspaceId/$designSystemId/$brandId'
-    | '/$workspaceId/{-$designSystemId}/{-$brandId}/'
+    | '/$workspaceId/projects/'
+    | '/$workspaceId/$designSystemId/$brandId/'
     | '/$workspaceId/$designSystemId/$brandId/tokens/'
   fileRoutesById: FileRoutesById
 }
@@ -113,6 +132,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$workspaceId/': {
+      id: '/$workspaceId/'
+      path: '/'
+      fullPath: '/$workspaceId/'
+      preLoaderRoute: typeof WorkspaceIdIndexRouteImport
+      parentRoute: typeof WorkspaceIdRouteRoute
+    }
+    '/$workspaceId/projects/': {
+      id: '/$workspaceId/projects/'
+      path: '/projects'
+      fullPath: '/$workspaceId/projects'
+      preLoaderRoute: typeof WorkspaceIdProjectsIndexRouteImport
+      parentRoute: typeof WorkspaceIdRouteRoute
+    }
     '/$workspaceId/$designSystemId/$brandId': {
       id: '/$workspaceId/$designSystemId/$brandId'
       path: '/$designSystemId/$brandId'
@@ -120,12 +153,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceIdDesignSystemIdBrandIdRouteRouteImport
       parentRoute: typeof WorkspaceIdRouteRoute
     }
-    '/$workspaceId/{-$designSystemId}/{-$brandId}/': {
-      id: '/$workspaceId/{-$designSystemId}/{-$brandId}/'
-      path: '/{-$designSystemId}/{-$brandId}'
-      fullPath: '/$workspaceId/{-$designSystemId}/{-$brandId}'
-      preLoaderRoute: typeof WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRouteImport
-      parentRoute: typeof WorkspaceIdRouteRoute
+    '/$workspaceId/$designSystemId/$brandId/': {
+      id: '/$workspaceId/$designSystemId/$brandId/'
+      path: '/'
+      fullPath: '/$workspaceId/$designSystemId/$brandId/'
+      preLoaderRoute: typeof WorkspaceIdDesignSystemIdBrandIdIndexRouteImport
+      parentRoute: typeof WorkspaceIdDesignSystemIdBrandIdRouteRoute
     }
     '/$workspaceId/$designSystemId/$brandId/tokens/': {
       id: '/$workspaceId/$designSystemId/$brandId/tokens/'
@@ -138,11 +171,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface WorkspaceIdDesignSystemIdBrandIdRouteRouteChildren {
+  WorkspaceIdDesignSystemIdBrandIdIndexRoute: typeof WorkspaceIdDesignSystemIdBrandIdIndexRoute
   WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute: typeof WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute
 }
 
 const WorkspaceIdDesignSystemIdBrandIdRouteRouteChildren: WorkspaceIdDesignSystemIdBrandIdRouteRouteChildren =
   {
+    WorkspaceIdDesignSystemIdBrandIdIndexRoute:
+      WorkspaceIdDesignSystemIdBrandIdIndexRoute,
     WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute:
       WorkspaceIdDesignSystemIdBrandIdTokensIndexRoute,
   }
@@ -153,15 +189,16 @@ const WorkspaceIdDesignSystemIdBrandIdRouteRouteWithChildren =
   )
 
 interface WorkspaceIdRouteRouteChildren {
+  WorkspaceIdIndexRoute: typeof WorkspaceIdIndexRoute
   WorkspaceIdDesignSystemIdBrandIdRouteRoute: typeof WorkspaceIdDesignSystemIdBrandIdRouteRouteWithChildren
-  WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRoute: typeof WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRoute
+  WorkspaceIdProjectsIndexRoute: typeof WorkspaceIdProjectsIndexRoute
 }
 
 const WorkspaceIdRouteRouteChildren: WorkspaceIdRouteRouteChildren = {
+  WorkspaceIdIndexRoute: WorkspaceIdIndexRoute,
   WorkspaceIdDesignSystemIdBrandIdRouteRoute:
     WorkspaceIdDesignSystemIdBrandIdRouteRouteWithChildren,
-  WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRoute:
-    WorkspaceIdChar123DesignSystemIdChar125Char123BrandIdChar125IndexRoute,
+  WorkspaceIdProjectsIndexRoute: WorkspaceIdProjectsIndexRoute,
 }
 
 const WorkspaceIdRouteRouteWithChildren =
